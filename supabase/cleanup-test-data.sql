@@ -9,10 +9,11 @@
 -- 1. Remove the rows created while testing the security model.
 --    ("Hacker" was inserted by an automated check that tried to publish a
 --     review directly; the database correctly forced it to 'pending', but it
---     should not sit in the moderation queue.)
+--     should not sit in the moderation queue — and it must never be
+--     approved, or it shows up on the public wall as a real testimonial.)
 -- ---------------------------------------------------------------------------
 delete from public.customer_reviews
-where customer_name in ('Hacker', 'Uji Coba');
+where lower(btrim(customer_name)) in ('hacker', 'uji coba');
 
 -- ---------------------------------------------------------------------------
 -- 2. Optional: one clearly-labelled row so you can see the moderation flow
