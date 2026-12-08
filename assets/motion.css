@@ -1,0 +1,65 @@
+/* ==========================================================================
+   CODE CODER — Motion layer (CSS side)
+
+   Contains only:
+   - the styles Lenis needs to own the scroll position
+   - hover motion for the cards that did not have one yet
+   - a safety net so nothing can stay invisible if the motion layer fails
+
+   No colours, type or layout are changed here.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Lenis
+   -------------------------------------------------------------------------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+/* Lenis drives the scrolling, so the browser's own smooth scroll must step
+   aside — otherwise anchor jumps fight the animation. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Hover motion for cards that did not have a hover treatment yet.
+   The catalogue cards keep the comic lift they already had.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .speed-card {
+    transition: transform 0.35s var(--ease-snappy), box-shadow 0.35s var(--ease-snappy);
+  }
+
+  .speed-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .rv-stat {
+    transition: transform 0.35s var(--ease-snappy);
+  }
+
+  .rv-stat:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Safety net — if the motion layer throws, the content must still be there.
+   -------------------------------------------------------------------------- */
+html.motion-fallback [data-motion] {
+  opacity: 1 !important;
+}

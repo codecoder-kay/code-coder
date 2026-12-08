@@ -1,0 +1,36 @@
+# ---------------------------------------------------------------------------
+# CODE CODER — .gitignore
+#
+# The site is static: no build step, no dependencies, nothing generated.
+# These entries exist so that a real secret can never be committed by accident.
+# ---------------------------------------------------------------------------
+
+# Environment files. `.env.example` IS tracked — it holds placeholders only.
+.env
+.env.*
+!.env.example
+
+# Local overrides of the Supabase client config, if anyone prefers to keep
+# the real values out of the repository. `assets/supabase-config.js` itself is
+# tracked, because it only ever holds the publishable (anon) key, which is
+# public by design — the same key the browser already receives.
+assets/supabase-config.local.js
+
+# Dependencies and build output (not used by this project, but harmless)
+node_modules/
+dist/
+build/
+.cache/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# Editor / OS cruft
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

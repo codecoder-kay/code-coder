@@ -1,0 +1,2706 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CODE CODER — The Digital Story Experience</title>
+  <meta name="description" content="Studio kreatif digital web gift & interactive storytelling untuk momen paling berharga.">
+  <meta name="theme-color" content="#171717">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400..900&family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Customer review system (animated wall + submission modal) -->
+  <link rel="stylesheet" href="assets/reviews.css">
+
+  <!-- Motion layer (GSAP + ScrollTrigger + Lenis) -->
+  <link rel="stylesheet" href="assets/motion.css">
+
+  <style>
+    /* ==========================================================================
+       1. TOKENS & SYSTEM RESET
+       ========================================================================== */
+    :root {
+      --ink: #171717;
+      --ivory: #F3EBDD;
+      --ivory-muted: #E5DAC7;
+      --signal-red: #E64B32;
+      --cobalt: #3156D9;
+      --muted-gold: #E8C547;
+      --paper-white: #FAF6EE;
+      --dark-card: #202020;
+      --border-ink: 2px solid #171717;
+      --border-heavy: 4px solid #171717;
+      --border-ivory: 2px solid #F3EBDD;
+      --shadow-comic: 5px 5px 0px #171717;
+      --shadow-comic-lg: 8px 8px 0px #171717;
+      --shadow-comic-red: 5px 5px 0px #E64B32;
+      --shadow-comic-gold: 5px 5px 0px #E8C547;
+
+      --font-display: 'Anton', sans-serif;
+      --font-editorial: 'Bodoni Moda', serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+      --font-comic: 'Bangers', cursive;
+
+      --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--ivory);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    body {
+      background-color: var(--ivory);
+      color: var(--ink);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .container {
+      width: 92%;
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    /* ==========================================================================
+       2. TOP NAVIGATION
+       ========================================================================== */
+    .site-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      padding: 14px 0;
+      background: var(--ivory);
+      border-bottom: var(--border-heavy);
+      transition: transform 0.3s ease;
+    }
+
+    .nav-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-frame {
+      width: 44px;
+      height: 44px;
+      background: var(--ink);
+      border: var(--border-ink);
+      box-shadow: 3px 3px 0 var(--signal-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo-fallback {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      color: var(--ivory);
+      line-height: 1;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      line-height: 0.9;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--signal-red);
+      letter-spacing: 0.12em;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-menu a {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      position: relative;
+      padding: 4px 0;
+    }
+
+    .nav-menu a:hover {
+      color: var(--signal-red);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Bilingual Switcher */
+    .lang-switcher {
+      display: inline-flex;
+      background: var(--paper-white);
+      border: var(--border-ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      padding: 2px;
+    }
+
+    .lang-btn {
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .lang-btn.active {
+      background: var(--ink);
+      color: var(--ivory);
+    }
+
+    .btn-tiktok-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      background: var(--ink);
+      color: var(--ivory);
+      border: var(--border-ink);
+      box-shadow: 2px 2px 0 var(--cobalt);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      transition: all 0.2s var(--ease-snappy);
+    }
+
+    .btn-tiktok-pill:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 var(--cobalt);
+    }
+
+    .btn-cta-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: var(--signal-red);
+      color: #fff;
+      border: var(--border-ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-snappy);
+    }
+
+    .btn-cta-nav:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--ink);
+      background: #cf3d26;
+    }
+
+    /* Hamburger Button (Mobile Only) */
+    .btn-hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: space-around;
+      width: 38px;
+      height: 38px;
+      background: var(--paper-white);
+      border: var(--border-ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      padding: 8px 6px;
+      cursor: pointer;
+      z-index: 1010;
+    }
+
+    .btn-hamburger span {
+      width: 100%;
+      height: 3px;
+      background: var(--ink);
+      transition: all 0.25s ease;
+    }
+
+    .btn-hamburger.active span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .btn-hamburger.active span:nth-child(2) {
+      opacity: 0;
+    }
+    .btn-hamburger.active span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer {
+      display: none;
+    }
+
+    /* ==========================================================================
+       3. HERO SECTION
+       ========================================================================== */
+    .hero-editorial {
+      padding-top: 130px;
+      padding-bottom: 75px;
+      background: var(--ivory);
+      border-bottom: var(--border-heavy);
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-edition-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .badge-mono {
+      background: var(--ink);
+      color: var(--ivory);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+    }
+
+    .meta-mono {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #555;
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 6.5vw, 5.8rem);
+      line-height: 0.9;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .hero-headline .accent-serif {
+      font-family: var(--font-editorial);
+      font-style: italic;
+      color: var(--signal-red);
+      font-weight: 900;
+      letter-spacing: normal;
+    }
+
+    .hero-intro-text {
+      font-size: 1.12rem;
+      color: #333;
+      line-height: 1.5;
+      margin-bottom: 30px;
+      max-width: 540px;
+      border-left: 4px solid var(--cobalt);
+      padding-left: 16px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-solid-comic {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      background: var(--ink);
+      color: var(--ivory);
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      text-transform: uppercase;
+      border: var(--border-heavy);
+      box-shadow: var(--shadow-comic);
+      cursor: pointer;
+      transition: all 0.2s var(--ease-snappy);
+    }
+
+    .btn-solid-comic:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: var(--shadow-comic-lg);
+      background: var(--signal-red);
+    }
+
+    .btn-outline-comic {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 24px;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      border: var(--border-ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      cursor: pointer;
+      transition: all 0.2s var(--ease-snappy);
+    }
+
+    .btn-outline-comic:hover {
+      background: var(--ivory-muted);
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    /* Hero Right Visual */
+    .hero-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 440px;
+    }
+
+    .hero-card-back {
+      position: absolute;
+      width: 88%;
+      height: 90%;
+      background: var(--muted-gold);
+      border: var(--border-heavy);
+      box-shadow: var(--shadow-comic-lg);
+      transform: rotate(-3deg);
+    }
+
+    .hero-card-front {
+      position: relative;
+      width: 88%;
+      background: var(--ink);
+      border: var(--border-heavy);
+      box-shadow: var(--shadow-comic);
+      color: var(--ivory);
+      padding: 24px;
+      transform: rotate(2deg);
+      transition: transform 0.3s;
+    }
+
+    .hero-card-front:hover {
+      transform: rotate(0deg) scale(1.02);
+    }
+
+    .hero-mockup-inner {
+      height: 200px;
+      background: #111;
+      border: 2px solid var(--ivory);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-mockup-inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(49, 86, 217, 0.45) 0%, transparent 70%);
+    }
+
+    .hero-badge-pop {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      background: var(--signal-red);
+      color: #fff;
+      font-family: var(--font-comic);
+      font-size: 1.2rem;
+      padding: 5px 12px;
+      border: var(--border-ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      transform: rotate(12deg);
+    }
+
+    /* ==========================================================================
+       4. COMIC STORYTELLING
+       ========================================================================== */
+    .comic-narrative {
+      background: var(--ink);
+      color: var(--ivory);
+      padding: 90px 0;
+      border-bottom: var(--border-heavy);
+    }
+
+    .section-tag-gold {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted-gold);
+      border: 1px solid var(--muted-gold);
+      padding: 4px 10px;
+      margin-bottom: 24px;
+    }
+
+    .story-panels {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      margin-top: 30px;
+    }
+
+    .story-panel-box {
+      background: var(--dark-card);
+      border: var(--border-ivory);
+      box-shadow: 6px 6px 0 var(--signal-red);
+      padding: 30px;
+      position: relative;
+      transition: transform 0.2s;
+    }
+
+    .story-panel-box:hover {
+      transform: translateY(-3px);
+    }
+
+    .panel-num-flag {
+      position: absolute;
+      top: -14px;
+      left: 24px;
+      background: var(--muted-gold);
+      color: var(--ink);
+      font-family: var(--font-comic);
+      font-size: 1rem;
+      padding: 2px 10px;
+      border: 2px solid var(--ink);
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .panel-desc {
+      font-family: var(--font-editorial);
+      font-style: italic;
+      color: var(--ivory-muted);
+      font-size: 1.1rem;
+    }
+
+    /* ==========================================================================
+       5. PRODUCT CATALOG SHOWCASE
+       ========================================================================== */
+    .catalog-section {
+      background: var(--paper-white);
+      padding: 95px 0;
+      border-bottom: var(--border-heavy);
+    }
+
+    .catalog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 50px;
+      border-bottom: var(--border-heavy);
+      padding-bottom: 25px;
+    }
+
+    .catalog-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 5.5vw, 4.2rem);
+      line-height: 0.9;
+      text-transform: uppercase;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 32px;
+    }
+
+    .product-card {
+      background: var(--ivory);
+      border: var(--border-heavy);
+      box-shadow: var(--shadow-comic);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.25s var(--ease-snappy);
+    }
+
+    .product-card:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: var(--shadow-comic-lg);
+    }
+
+    .product-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      border-bottom: var(--border-ink);
+      background: var(--paper-white);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .product-stage {
+      padding: 24px;
+      background: var(--ink);
+      color: var(--ivory);
+      border-bottom: var(--border-ink);
+      position: relative;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .product-badge-accent {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: var(--signal-red);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 8px;
+    }
+
+    .product-name {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      line-height: 0.95;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .product-price {
+      font-family: var(--font-comic);
+      font-size: 1.6rem;
+      color: var(--muted-gold);
+      margin-top: 6px;
+    }
+
+    .product-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .product-desc {
+      font-size: 0.92rem;
+      color: #333;
+      margin-bottom: 16px;
+      flex: 1;
+    }
+
+    .product-meta-specs {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: var(--ivory-muted);
+      padding: 8px 12px;
+      border: 1px solid var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .product-action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-demo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px;
+      background: var(--paper-white);
+      color: var(--ink);
+      border: var(--border-ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-demo:hover {
+      background: var(--ink);
+      color: var(--ivory);
+    }
+
+    .btn-order-pkg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px;
+      background: var(--signal-red);
+      color: #fff;
+      border: var(--border-ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-order-pkg:hover {
+      background: #cf3d26;
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    /* Custom Order Banner */
+    .custom-order-box {
+      margin-top: 45px;
+      background: var(--cobalt);
+      color: #fff;
+      border: var(--border-heavy);
+      box-shadow: var(--shadow-comic-lg);
+      padding: 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .custom-box-text h3 {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .custom-box-text p {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      margin-top: 6px;
+      opacity: 0.9;
+    }
+
+    .btn-custom-trigger {
+      padding: 14px 28px;
+      background: var(--muted-gold);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      border: var(--border-heavy);
+      box-shadow: 4px 4px 0 var(--ink);
+      cursor: pointer;
+    }
+
+    .btn-custom-trigger:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    /* ==========================================================================
+       6. ADD-ONS & ESTIMATOR
+       ========================================================================== */
+    .calc-section {
+      padding: 85px 0;
+      background: var(--ivory);
+      border-bottom: var(--border-heavy);
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .calc-box {
+      background: var(--paper-white);
+      border: var(--border-heavy);
+      box-shadow: var(--shadow-comic);
+      padding: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .form-select, .form-input, .form-textarea {
+      width: 100%;
+      padding: 10px 14px;
+      background: #fff;
+      border: var(--border-ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .form-select:focus, .form-input:focus, .form-textarea:focus {
+      border-color: var(--signal-red);
+    }
+
+    .price-display-pill {
+      margin-top: 24px;
+      background: var(--ink);
+      color: var(--ivory);
+      padding: 20px;
+      border: var(--border-ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .price-num {
+      font-family: var(--font-comic);
+      font-size: 2.2rem;
+      color: var(--muted-gold);
+      line-height: 1;
+    }
+
+    /* Delivery Promises */
+    .speed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .speed-card {
+      background: var(--paper-white);
+      border: var(--border-heavy);
+      box-shadow: var(--shadow-comic);
+      padding: 20px;
+    }
+
+    .speed-card h4 {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      line-height: 1;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speed-card p {
+      font-size: 0.88rem;
+      color: #444;
+      margin-top: 6px;
+    }
+
+    /* ==========================================================================
+       7. REVIEWS & SUBMISSION
+       The animated review wall, its cards and the submission modal live in
+       assets/reviews.css — see that file for the full styling.
+       ========================================================================== */
+    .reviews-section {
+      padding: 90px 0;
+      background: var(--ink);
+      color: var(--ivory);
+      border-bottom: var(--border-heavy);
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       8. FAQ & FOOTER
+       ========================================================================== */
+    .faq-section {
+      padding: 85px 0;
+      background: var(--paper-white);
+      border-bottom: var(--border-heavy);
+    }
+
+    .faq-accordion {
+      max-width: 840px;
+      margin: 30px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .faq-item {
+      background: var(--ivory);
+      border: var(--border-ink);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .faq-question {
+      padding: 16px 20px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .faq-answer {
+      padding: 0 20px 16px;
+      font-size: 0.92rem;
+      color: #333;
+      display: none;
+    }
+
+    .faq-item.open .faq-answer {
+      display: block;
+    }
+
+    .site-footer {
+      background: var(--ink);
+      color: var(--ivory);
+      padding: 60px 0 30px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid #333;
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #888;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       9. ORDER MODAL
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 23, 23, 0.85);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .order-modal-window {
+      background: var(--paper-white);
+      border: var(--border-heavy);
+      box-shadow: var(--shadow-comic-lg);
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .modal-header-bar {
+      background: var(--ink);
+      color: var(--ivory);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: var(--border-heavy);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .modal-title-wrap h3 {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .modal-title-wrap p {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted-gold);
+    }
+
+    .btn-close-modal {
+      background: var(--signal-red);
+      color: #fff;
+      border: 2px solid var(--ivory);
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .modal-content-body {
+      padding: 24px;
+    }
+
+    .step-track-wrapper {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .step-node {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #888;
+    }
+
+    .step-node.active {
+      color: var(--signal-red);
+    }
+
+    .step-node.completed {
+      color: var(--ink);
+    }
+
+    .step-circle {
+      width: 24px;
+      height: 24px;
+      border: 2px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+    }
+
+    .step-content-pane {
+      display: none;
+    }
+
+    .step-content-pane.active {
+      display: block;
+    }
+
+    .form-step-title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 6px;
+    }
+
+    .helper-text {
+      font-size: 0.75rem;
+      color: #666;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .grid-2-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .notice-box {
+      background: var(--ivory-muted);
+      border-left: 4px solid var(--signal-red);
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      margin-bottom: 18px;
+      font-family: var(--font-mono);
+    }
+
+    .modal-nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 2px solid #ddd;
+    }
+
+    .review-summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+    }
+
+    .review-summary-table td {
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+    }
+
+    .review-summary-table td:first-child {
+      font-weight: 700;
+      font-family: var(--font-mono);
+      width: 35%;
+      background: var(--ivory);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE & MOBILE HEADER FIXES
+       ========================================================================== */
+    @media (max-width: 900px) {
+      /* 1. Header tidak fixed / tidak ikut kebawa saat scroll di HP */
+      .site-nav {
+        position: relative;
+        padding: 10px 0;
+      }
+
+      /* Sesuaikan padding hero karena nav sudah tidak fixed */
+      .hero-editorial {
+        padding-top: 45px;
+        padding-bottom: 50px;
+      }
+
+      .hero-grid, .catalog-intro-grid, .calc-grid, .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-2-col {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-menu {
+        display: none;
+      }
+
+      /* Logo & Brand dikecilkan sedikit agar rapi */
+      .logo-frame {
+        width: 36px;
+        height: 36px;
+      }
+
+      .brand-name {
+        font-size: 1.3rem;
+      }
+
+      .brand-sub {
+        display: none;
+        font-size: 0.55rem;
+      }
+
+      /* Sembunyikan tombol TikTok & Lang switcher di top bar mobile agar tidak nyepam */
+      .nav-actions .lang-switcher,
+      .nav-actions .btn-tiktok-pill {
+        display: none;
+      }
+
+      /* Munculkan hamburger di HP */
+      .btn-hamburger {
+        display: flex;
+      }
+
+      /* Mobile Drawer Pop-out */
+      .mobile-drawer {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: var(--ivory);
+        border-bottom: var(--border-heavy);
+        padding: 20px;
+        z-index: 999;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+      }
+
+      .mobile-drawer.active {
+        display: block;
+      }
+
+      .mobile-nav-links {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+
+      .mobile-nav-links a {
+        font-family: var(--font-mono);
+        font-size: 1rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        display: block;
+        padding: 6px 0;
+        border-bottom: 1px dashed #ccc;
+      }
+
+      .mobile-extra-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="grain-overlay"></div>
+
+  <!-- TOP NAVIGATION -->
+  <nav class="site-nav">
+    <div class="container nav-wrapper">
+      <div class="brand-cluster">
+        <div class="logo-frame">
+          <img src="assets/logo.png" alt="CODE CODER Studio" onerror="this.style.display='none'; document.getElementById('logo-alt-text').style.display='block';">
+          <span id="logo-alt-text" class="logo-fallback" style="display: none;">CC</span>
+        </div>
+        <div class="brand-title">
+          <span class="brand-name">CODE CODER</span>
+          <span class="brand-sub" data-i18n="brand_tagline">DIGITAL STORY EXPERIENCE</span>
+        </div>
+      </div>
+
+      <!-- Desktop Nav Menu -->
+      <ul class="nav-menu">
+        <li><a href="#hero" data-i18n="nav_home">Beranda</a></li>
+        <li><a href="#narrative" data-i18n="nav_story">Story</a></li>
+        <li><a href="#catalog" data-i18n="nav_catalog">Katalog</a></li>
+        <li><a href="#custom" data-i18n="nav_custom">Kustom</a></li>
+        <li><a href="#estimator" data-i18n="nav_pricing">Harga</a></li>
+        <li><a href="#reviews" data-i18n="nav_reviews">Ulasan</a></li>
+        <li><a href="#faq" data-i18n="nav_faq">FAQ</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <!-- Desktop Language Switcher -->
+        <div class="lang-switcher">
+          <button class="lang-btn active" id="btn-lang-id" onclick="setLanguage('id')">🇮🇩 ID</button>
+          <button class="lang-btn" id="btn-lang-en" onclick="setLanguage('en')">🇬🇧 EN</button>
+        </div>
+
+        <a href="https://www.tiktok.com/@codecoder404" target="_blank" rel="noopener" class="btn-tiktok-pill">
+          <span>TikTok</span>
+        </a>
+
+        <button class="btn-cta-nav" onclick="openCustomOrderModal()" data-i18n="btn_custom_header">
+          Konsultasi
+        </button>
+
+        <!-- Hamburger Icon for Mobile -->
+        <button class="btn-hamburger" id="hamburger-btn" onclick="toggleMobileMenu()" aria-label="Menu navigasi">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div class="mobile-drawer" id="mobile-drawer">
+      <ul class="mobile-nav-links">
+        <li><a href="#hero" onclick="closeMobileMenu()" data-i18n="nav_home">Beranda</a></li>
+        <li><a href="#narrative" onclick="closeMobileMenu()" data-i18n="nav_story">Story</a></li>
+        <li><a href="#catalog" onclick="closeMobileMenu()" data-i18n="nav_catalog">Katalog</a></li>
+        <li><a href="#custom" onclick="closeMobileMenu()" data-i18n="nav_custom">Kustom</a></li>
+        <li><a href="#estimator" onclick="closeMobileMenu()" data-i18n="nav_pricing">Harga</a></li>
+        <li><a href="#reviews" onclick="closeMobileMenu()" data-i18n="nav_reviews">Ulasan</a></li>
+        <li><a href="#faq" onclick="closeMobileMenu()" data-i18n="nav_faq">FAQ</a></li>
+      </ul>
+      <div class="mobile-extra-actions">
+        <div class="lang-switcher">
+          <button class="lang-btn active" id="m-btn-lang-id" onclick="setLanguage('id')">🇮🇩 ID</button>
+          <button class="lang-btn" id="m-btn-lang-en" onclick="setLanguage('en')">🇬🇧 EN</button>
+        </div>
+        <a href="https://www.tiktok.com/@codecoder404" target="_blank" rel="noopener" class="btn-tiktok-pill">
+          <span>TikTok ↗</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <section class="hero-editorial" id="hero">
+    <div class="container hero-grid">
+      <div class="hero-text-stage">
+        <div class="hero-edition-tag">
+          <span class="badge-mono" data-i18n="hero_badge">VOL. 2026 // STUDIO ARCHIVE</span>
+          <span class="meta-mono" data-i18n="hero_meta">JAKARTA, INDONESIA</span>
+        </div>
+
+        <h1 class="hero-headline">
+          <span data-i18n="hero_line1">YOUR MOMENT.</span><br>
+          <span class="accent-serif" data-i18n="hero_line2">YOUR STORY.</span><br>
+          <span data-i18n="hero_line3">OUR CREATION.</span>
+        </h1>
+
+        <p class="hero-intro-text" data-i18n="hero_desc">
+          Kami menciptakan pengalaman web interaktif yang mengubah momen personal, ulang tahun, dan kenangan berharga menjadi karya digital tak terlupakan.
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="#catalog" class="btn-solid-comic" data-i18n="btn_explore">
+            Jelajahi Paket ✦
+          </a>
+          <button onclick="openCustomOrderModal()" class="btn-outline-comic" data-i18n="btn_custom_hero">
+            Pesanan Kustom
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-stage">
+        <div class="hero-card-back"></div>
+        <div class="hero-card-front">
+          <div class="hero-badge-pop" data-i18n="hero_sticker">ORIGINAL ED.</div>
+          <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.7rem; border-bottom:1px solid #444; padding-bottom:8px; margin-bottom:14px;">
+            <span>ISSUE #404</span>
+            <span>INTERACTIVE LAB</span>
+          </div>
+          <div class="hero-mockup-inner">
+            <h3 style="font-family:var(--font-display); font-size:2rem; line-height:1;">CODE CODER</h3>
+            <p style="font-family:var(--font-editorial); font-style:italic; color:var(--muted-gold); margin-top:4px;" data-i18n="hero_card_sub">Digital Emotion & Code</p>
+          </div>
+          <div style="margin-top:14px; display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.65rem; color:#aaa;">
+            <span>EST. 2024</span>
+            <span>WHATSAPP READY</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMIC STORYTELLING -->
+  <section class="comic-narrative" id="narrative">
+    <div class="container">
+      <span class="section-tag-gold" data-i18n="story_tag">CHAPTER 01 // VISUAL JOURNEY</span>
+      
+      <div class="story-panels">
+        <div class="story-panel-box">
+          <span class="panel-num-flag">PANEL 01</span>
+          <h3 class="panel-title" data-i18n="story_p1_title">EVERY MOMENT HAS A STORY.</h3>
+          <p class="panel-desc" data-i18n="story_p1_desc">Setiap senyuman, tanggal jadian, dan kenangan kecil memiliki arti yang mendalam.</p>
+        </div>
+
+        <div class="story-panel-box" style="align-self: flex-end; width: 90%;">
+          <span class="panel-num-flag">PANEL 02</span>
+          <h3 class="panel-title" data-i18n="story_p2_title">ORDINARY GIFTS CAN FEEL PREDICTABLE.</h3>
+          <p class="panel-desc" data-i18n="story_p2_desc">Kado biasa sering kali terlupakan setelah beberapa hari berlalu.</p>
+        </div>
+
+        <div class="story-panel-box">
+          <span class="panel-num-flag">PANEL 03</span>
+          <h3 class="panel-title" data-i18n="story_p3_title">WHAT IF YOUR MEMORIES BECAME INTERACTIVE?</h3>
+          <p class="panel-desc" data-i18n="story_p3_desc">Bagaimana jika cerita Anda bisa diklik, dimainkan, dan dinikmati selamanya?</p>
+        </div>
+
+        <div class="story-panel-box" style="text-align: center; background: #111; border-color: var(--signal-red);">
+          <span class="panel-num-flag" style="left: 50%; transform: translateX(-50%);">PANEL 04</span>
+          <h3 class="panel-title" style="color: var(--signal-red);" data-i18n="story_p4_title">WE TURN IDEAS INTO DIGITAL EXPERIENCES.</h3>
+          <p class="panel-desc" data-i18n="story_p4_desc">Dari game mini interaktif hingga visual sinematik dengan musik favorit Anda.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCT CATALOG SHOWCASE -->
+  <section class="catalog-section" id="catalog">
+    <div class="container">
+      <div class="catalog-header">
+        <div>
+          <span class="meta-mono" data-i18n="catalog_tag">COLLECTION ARCHIVE</span>
+          <h2 class="catalog-title" data-i18n="catalog_headline">CATALOGUE OF EXPERIENCES</h2>
+        </div>
+        <p style="max-width: 420px; font-size: 0.95rem; color:#555;" data-i18n="catalog_intro">
+          10 format website interaktif dengan arsitektur visual unik. Uji coba demo langsung dan pesan melalui form spesifik paket.
+        </p>
+      </div>
+
+      <div class="catalog-grid" id="catalog-grid-mount">
+        <!-- Rendered by JavaScript -->
+      </div>
+
+      <!-- Custom Website Opportunity Banner -->
+      <div class="custom-order-box" id="custom">
+        <div class="custom-box-text">
+          <h3 data-i18n="custom_banner_title">BUTUH KONSEP KHUSUS ATAU BEDA DARI YANG LAIN?</h3>
+          <p data-i18n="custom_banner_sub">Punya ide interaksi unik, animasi custom 3D, atau tema khusus? Konsultasikan bersama kami.</p>
+        </div>
+        <button class="btn-custom-trigger" onclick="openCustomOrderModal()" data-i18n="btn_custom_request">
+          Rancang Web Kustom ✦
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADD-ONS & ESTIMATOR -->
+  <section class="calc-section" id="estimator">
+    <div class="container">
+      <div class="calc-grid">
+        <div class="calc-box">
+          <span class="meta-mono" data-i18n="calc_tag">ESTIMATOR // ADD-ONS</span>
+          <h3 style="font-family: var(--font-display); font-size: 2rem; text-transform: uppercase; margin-bottom: 16px;" data-i18n="calc_headline">
+            HITUNG ESTIMASI KEBUTUHAN
+          </h3>
+          
+          <div class="form-group">
+            <label class="form-label" data-i18n="lbl_select_pkg">Pilih Paket Utama</label>
+            <select class="form-select" id="calc-package" onchange="calculateTotal()">
+              <option value="120000">Full Games — Rp120.000</option>
+              <option value="95000">Ultimate Adventure — Rp95.000</option>
+              <option value="90000">Pixel — Rp90.000</option>
+              <option value="70000">Cinematic — Rp70.000</option>
+              <option value="65000">Countdown — Rp65.000</option>
+              <option value="65000">GF Day — Rp65.000</option>
+              <option value="60000">Sweet — Rp60.000</option>
+              <option value="50000">Flower Basic — Rp50.000</option>
+              <option value="40000">Simple — Rp40.000</option>
+              <option value="25000" selected>Love Wall — Rp25.000</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" data-i18n="lbl_extra_sections">Tambahan Section (+Rp10.000 / section)</label>
+            <input type="number" class="form-input" id="calc-sections" min="0" value="0" oninput="calculateTotal()">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" data-i18n="lbl_color_change">Ubah Tema Warna Kustom (+Rp5.000)</label>
+            <select class="form-select" id="calc-color" onchange="calculateTotal()">
+              <option value="0" data-i18n="opt_no">Tidak (Default Template)</option>
+              <option value="5000" data-i18n="opt_yes">Ya (+Rp5.000)</option>
+            </select>
+          </div>
+
+          <div class="price-display-pill">
+            <span style="font-family: var(--font-mono); font-size: 0.85rem;" data-i18n="lbl_total_estimate">ESTIMASI TOTAL:</span>
+            <span class="price-num" id="calc-total-display">Rp25.000</span>
+          </div>
+        </div>
+
+        <div class="speed-list">
+          <span class="meta-mono" data-i18n="speed_tag">STUDIO STANDARDS</span>
+          <h3 style="font-family: var(--font-display); font-size: 2rem; text-transform: uppercase;" data-i18n="speed_headline">
+            KECEPATAN & KOMITMEN
+          </h3>
+
+          <div class="speed-card">
+            <h4>⚡ <span data-i18n="speed_reg_title">REGULAR WEBSITE — 1 HARI</span></h4>
+            <p data-i18n="speed_reg_desc">Untuk pesanan dengan data lengkap yang siap diproses sebelum pukul 22.00 WIB.</p>
+          </div>
+
+          <div class="speed-card">
+            <h4>🛠️ <span data-i18n="speed_cst_title">CUSTOM WEBSITE — 2–3 HARI</span></h4>
+            <p data-i18n="speed_cst_desc">Untuk kustomisasi fitur, animasi tingkat lanjut, atau kebutuhan khusus.</p>
+          </div>
+
+          <div class="speed-card">
+            <h4>💬 <span data-i18n="speed_resp_title">RESPON CEPAT WHATSAPP</span></h4>
+            <p data-i18n="speed_resp_desc">Komunikasi langsung dengan CODE CODER. Selama hari libur tetap diupayakan respon dalam 24 jam.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS & SUBMISSION -->
+  <section class="reviews-section" id="reviews">
+    <div class="container">
+      <div class="rv-header">
+        <div>
+          <span class="section-tag-gold" data-rv-i18n="head_tag">TESTIMONIALS & FEEDBACK</span>
+          <h2 data-rv-i18n="head_title">APA KATA MEREKA</h2>
+          <p style="font-family: var(--font-mono); font-size: 0.78rem; color: #9a9a9a; margin-top: 10px;" data-rv-i18n="head_sub">
+            Ulasan asli dari pelanggan yang telah diverifikasi.
+          </p>
+        </div>
+        <div class="rv-header-actions">
+          <button type="button" class="rv-btn-write" id="rv-open-form">
+            <span aria-hidden="true">✍</span>
+            <span data-rv-i18n="btn_write">Tulis Ulasan</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="rv-stats" id="rv-stats" style="display: none;">
+        <div class="rv-stat">
+          <span class="rv-stat-value" id="rv-stat-total">0</span>
+          <span class="rv-stat-label" data-rv-i18n="stat_total">Ulasan Terverifikasi</span>
+        </div>
+        <div class="rv-stat">
+          <span class="rv-stat-value" id="rv-stat-avg">—</span>
+          <span class="rv-stat-label" data-rv-i18n="stat_avg">Rata-rata Bintang</span>
+        </div>
+        <div class="rv-stat rv-stat-dist">
+          <span class="rv-stat-label" data-rv-i18n="stat_dist">Sebaran Rating</span>
+          <div class="rv-dist" id="rv-stat-dist"></div>
+        </div>
+      </div>
+
+      <div id="rv-wall">
+        <div class="rv-skeleton" id="rv-skeleton" aria-hidden="true">
+          <div class="rv-skeleton-card"></div>
+          <div class="rv-skeleton-card"></div>
+          <div class="rv-skeleton-card"></div>
+        </div>
+
+        <div class="rv-marquee" id="rv-marquee" style="display: none;">
+          <div class="rv-track rv-track--a">
+            <div class="rv-track-inner" id="rv-track-a-inner"></div>
+          </div>
+          <div class="rv-track rv-track--b">
+            <div class="rv-track-inner" id="rv-track-b-inner"></div>
+          </div>
+        </div>
+
+        <div class="rv-state" id="rv-empty" style="display: none;">
+          <strong data-rv-i18n="marquee_empty">Belum ada ulasan yang disetujui.</strong>
+          <span data-rv-i18n="marquee_empty_hint">Jadilah yang pertama!</span>
+        </div>
+
+        <div class="rv-state rv-state--error" id="rv-error" style="display: none;">
+          <strong data-rv-i18n="error_title">ULASAN SEDANG TIDAK TERSEDIA</strong>
+          <span data-rv-i18n="error_hint">Halaman tetap berfungsi normal.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ SECTION -->
+  <section class="faq-section" id="faq">
+    <div class="container">
+      <div style="text-align: center;">
+        <span class="meta-mono" data-i18n="faq_tag">KNOWLEDGE BASE</span>
+        <h2 style="font-family: var(--font-display); font-size: 2.8rem; text-transform: uppercase;" data-i18n="faq_headline">
+          PERTANYAAN UMUM
+        </h2>
+      </div>
+
+      <div class="faq-accordion">
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span data-i18n="faq_q1">Berapa lama website gift akan aktif setelah dibuat?</span>
+            <span>+</span>
+          </div>
+          <div class="faq-answer" data-i18n="faq_a1">
+            Website Anda di-host secara permanen dan tetap dapat diakses kapan saja tanpa biaya bulanan tambahan.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span data-i18n="faq_q2">Bagaimana cara mengirimkan foto dan file musik?</span>
+            <span>+</span>
+          </div>
+          <div class="faq-answer" data-i18n="faq_a2">
+            Setelah Anda mengisi form order spesifik paket, ringkasan akan diarahkan ke WhatsApp resmi CODE CODER. Anda dapat mengirimkan foto dan audio langsung melalui chat WhatsApp.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span data-i18n="faq_q3">Apakah saya bisa mengubah tema warna dan teks ucapan?</span>
+            <span>+</span>
+          </div>
+          <div class="faq-answer" data-i18n="faq_a3">
+            Tentu bisa. Teks ucapan dan foto sudah termasuk dalam paket. Perubahan tema warna kustom dikenakan biaya tambahan Rp5.000.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span data-i18n="faq_q4">Bagaimana jika saya memerlukan revisi foto atau kata-kata?</span>
+            <span>+</span>
+          </div>
+          <div class="faq-answer" data-i18n="faq_a4">
+            Kami memberikan kesempatan revisi minor teks dan susunan foto sebelum link resmi final Anda bagikan kepada penerima kado.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4 style="font-family: var(--font-display); font-size: 1.8rem;">CODE CODER</h4>
+          <p style="font-size: 0.85rem; color: #aaa; margin-top: 8px; max-width: 320px;" data-i18n="footer_bio">
+            Studio kreatif digital web gift & interactive storytelling. Mengubah memori dan perasaan Anda menjadi karya interaktif nyata.
+          </p>
+        </div>
+        <div>
+          <h5 style="font-family: var(--font-mono); font-size: 0.8rem; margin-bottom: 10px; color: var(--muted-gold);" data-i18n="footer_contact">KONTAK</h5>
+          <p style="font-family: var(--font-mono); font-size: 0.8rem; color: #ccc;">WhatsApp: +62 895-6268-27276</p>
+          <p style="font-family: var(--font-mono); font-size: 0.8rem; color: #ccc; margin-top: 4px;">TikTok: @codecoder404</p>
+        </div>
+        <div>
+          <h5 style="font-family: var(--font-mono); font-size: 0.8rem; margin-bottom: 10px; color: var(--muted-gold);" data-i18n="footer_speed">WAKTU OPERASIONAL</h5>
+          <p style="font-size: 0.8rem; color: #ccc;">Senin – Minggu</p>
+          <p style="font-size: 0.8rem; color: #888;">Order sebelum 22.00 WIB diproses 1 hari.</p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 CODE CODER. All Rights Reserved.</span>
+        <span>The Digital Story Experience.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- REVIEW SUBMISSION MODAL -->
+  <div class="rv-modal" id="rv-modal" role="dialog" aria-modal="true" aria-labelledby="rv-modal-title" data-lenis-prevent>
+    <div class="rv-modal-window">
+      <div class="rv-modal-head">
+        <div>
+          <h3 id="rv-modal-title" data-rv-i18n="modal_title">TULIS ULASAN ANDA</h3>
+          <p data-rv-i18n="modal_sub">CODE CODER // SECURE FORM</p>
+        </div>
+        <button type="button" class="rv-modal-close" id="rv-modal-close" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="rv-modal-body">
+        <p class="rv-form-note" data-rv-i18n="hint_modal">
+          Ulasan Anda akan dikirim sebagai "menunggu persetujuan" dan baru tampil publik setelah diverifikasi.
+        </p>
+
+        <div class="rv-alert" id="rv-alert" role="alert"></div>
+
+        <form id="rv-review-form" novalidate>
+          <div class="rv-field" id="rv-field-name">
+            <label class="rv-label" for="rv-name" data-rv-i18n="lbl_name">Nama Anda</label>
+            <input type="text" class="rv-input" id="rv-name" maxlength="80" autocomplete="name" required
+                   data-rv-i18n-placeholder="ph_name">
+            <p class="rv-field-error" data-rv-i18n="err_name"></p>
+          </div>
+
+          <div class="rv-field" id="rv-field-package">
+            <label class="rv-label" for="rv-package" data-rv-i18n="lbl_pkg">Paket yang Dipesan</label>
+            <select class="rv-select" id="rv-package" required></select>
+            <p class="rv-field-error" data-rv-i18n="err_pkg"></p>
+          </div>
+
+          <div class="rv-field" id="rv-field-rating">
+            <span class="rv-label" id="rv-rating-label" data-rv-i18n="lbl_rating">Rating Bintang</span>
+            <div class="rv-stars-input" id="rv-stars-input" role="radiogroup" aria-labelledby="rv-rating-label"></div>
+            <p class="rv-rating-hint" id="rv-rating-hint"></p>
+            <p class="rv-field-error" data-rv-i18n="err_rating"></p>
+          </div>
+
+          <div class="rv-field" id="rv-field-message">
+            <label class="rv-label" for="rv-message" data-rv-i18n="lbl_message">Ceritakan Pengalaman Anda</label>
+            <textarea class="rv-textarea" id="rv-message" maxlength="1000" rows="5" required
+                      data-rv-i18n-placeholder="ph_message"></textarea>
+            <div class="rv-counter" id="rv-char-count">0/1000</div>
+            <p class="rv-field-error" data-rv-i18n="err_message"></p>
+          </div>
+
+          <button type="submit" class="rv-submit" id="rv-submit">
+            <span class="rv-spinner" aria-hidden="true"></span>
+            <span class="rv-btn-label">Kirim Ulasan</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="rv-toast" id="rv-toast" role="status" aria-live="polite"></div>
+
+  <!-- MULTI-STEP ORDER MODAL -->
+  <div class="modal-overlay" id="order-modal-overlay" data-lenis-prevent>
+    <div class="order-modal-window">
+      <div class="modal-header-bar">
+        <div class="modal-title-wrap">
+          <h3 id="modal-title-display">ORDER PAKET</h3>
+          <p id="modal-pkg-badge">CODE CODER SECURE FORM</p>
+        </div>
+        <button class="btn-close-modal" onclick="closeOrderModal()">✕</button>
+      </div>
+
+      <div class="modal-content-body">
+        <!-- Step Indicator -->
+        <div class="step-track-wrapper">
+          <div class="step-node active" id="node-step-1">
+            <span class="step-circle">1</span>
+            <span data-i18n="step_1_title">Info Dasar</span>
+          </div>
+          <div class="step-node" id="node-step-2">
+            <span class="step-circle">2</span>
+            <span data-i18n="step_2_title">Spesifikasi Paket</span>
+          </div>
+          <div class="step-node" id="node-step-3">
+            <span class="step-circle">3</span>
+            <span data-i18n="step_3_title">Media & Pesan</span>
+          </div>
+          <div class="step-node" id="node-step-4">
+            <span class="step-circle">4</span>
+            <span data-i18n="step_4_title">Konfirmasi & WA</span>
+          </div>
+        </div>
+
+        <form id="active-order-form" onsubmit="event.preventDefault()">
+          <!-- STEP 1: BASIC INFO -->
+          <div class="step-content-pane active" id="pane-step-1">
+            <h4 class="form-step-title" data-i18n="form_title_s1">LANGKAH 1: INFORMASI PEMESAN</h4>
+            
+            <div class="grid-2-col">
+              <div class="form-group">
+                <label class="form-label" data-i18n="form_lbl_cust_name">Nama Pemesan *</label>
+                <input type="text" class="form-input" id="input_cust_name" required placeholder="Nama lengkap atau panggilan Anda">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="form_lbl_cust_wa">Nomor WhatsApp Aktif *</label>
+                <input type="tel" class="form-input" id="input_cust_wa" required placeholder="08xxxxxxxxxx">
+              </div>
+            </div>
+
+            <div class="grid-2-col">
+              <div class="form-group">
+                <label class="form-label" data-i18n="form_lbl_recipient">Nama Penerima Website *</label>
+                <input type="text" class="form-input" id="input_recipient_name" required placeholder="Nama orang yang diberi kado">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="form_lbl_occasion">Momen / Keperluan *</label>
+                <input type="text" class="form-input" id="input_occasion" required placeholder="Contoh: Ulang Tahun, Anniversary, Valentine">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" data-i18n="form_lbl_domain">Nama Domain / Link Website (Tanpa Spasi) *</label>
+              <input type="text" class="form-input" id="input_domain_name" required placeholder="Contoh: happybirthdaynadin">
+              <p class="helper-text" data-i18n="form_hint_domain">Contoh benar: `happybirthdaynisa` | Jangan gunakan spasi atau simbol aneh.</p>
+            </div>
+          </div>
+
+          <!-- STEP 2: DYNAMIC PACKAGE-SPECIFIC FIELDS -->
+          <div class="step-content-pane" id="pane-step-2">
+            <h4 class="form-step-title" data-i18n="form_title_s2">LANGKAH 2: DETAIL SPESIFIK PAKET</h4>
+            <div id="dynamic-fields-mount"></div>
+          </div>
+
+          <!-- STEP 3: MEDIA & MESSAGES -->
+          <div class="step-content-pane" id="pane-step-3">
+            <h4 class="form-step-title" data-i18n="form_title_s3">LANGKAH 3: MEDIA, MUSIK & UCAPAN</h4>
+            <div class="notice-box" id="media-requirement-notice"></div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="form_lbl_song">Lagu Favorit (Judul - Penyanyi / Link Spotify) *</label>
+              <input type="text" class="form-input" id="input_song" required placeholder="Contoh: Avril Lavigne - Keep Holding On">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="form_lbl_letter">Pesan Utama / Surat untuk Penerima *</label>
+              <textarea class="form-textarea" id="input_letter" rows="4" required placeholder="Tuliskan pesan cinta, ungkapan terima kasih, atau wish..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="form_lbl_notes">Catatan Tambahan / Request Khusus (Opsional)</label>
+              <textarea class="form-textarea" id="input_special_notes" rows="2" placeholder="Request khusus warna, nuansa, atau instruksi tambahan..."></textarea>
+            </div>
+          </div>
+
+          <!-- STEP 4: REVIEW & WHATSAPP GENERATION -->
+          <div class="step-content-pane" id="pane-step-4">
+            <h4 class="form-step-title" data-i18n="form_title_s4">LANGKAH 4: RINGKASAN & KIRIM KE WHATSAPP</h4>
+            <p style="font-size: 0.85rem; color: #444; margin-bottom: 14px;" data-i18n="form_review_desc">
+              Silakan periksa kembali detail pesanan Anda. Saat tombol ditekan, WhatsApp akan terbuka otomatis dengan data ini.
+            </p>
+            <table class="review-summary-table" id="review-table-body"></table>
+            <div class="notice-box" style="border-color: var(--cobalt);" data-i18n="form_wa_photo_notice">
+              📌 <strong>Catatan Pengiriman File:</strong> Foto dan video dapat Anda kirimkan langsung melalui chat WhatsApp resmi CODE CODER agar kualitas file tetap tajam dan asli (original quality).
+            </div>
+          </div>
+
+          <!-- Modal Navigation Buttons -->
+          <div class="modal-nav-footer">
+            <button type="button" class="btn-outline-comic" id="btn-modal-prev" onclick="goToStep(currentStep - 1)" style="display: none;">
+              ← Kembali
+            </button>
+            <div style="flex:1;"></div>
+            <button type="button" class="btn-solid-comic" id="btn-modal-next" onclick="handleStepNext()">
+              Lanjut →
+            </button>
+            <button type="button" class="btn-solid-comic" id="btn-modal-submit" onclick="submitToWhatsApp()" style="display: none; background: #25D366; border-color: #171717;">
+              Kirim ke WhatsApp 💬
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    const PACKAGES = [
+      {
+        id: "fullgames",
+        name: "Full Games",
+        price: 120000,
+        priceFormatted: "Rp120.000",
+        demoUrl: "https://littlegiftformadeline.netlify.app/",
+        password: null,
+        desc_id: "Pengalaman 5 mini games interaktif (Dino Run, Whack-A-Vibe, Memory Match, Catch Talents, Word Scramble) dengan gift reward unlock.",
+        desc_en: "Interactive 5 mini games adventure (Dino Run, Whack-A-Vibe, Memory Match, Catch Talents, Word Scramble) with final reward unlock.",
+        specs: "5 Games • Music • Reward Button • Custom Domain",
+        photoLimit: "5–8 Foto",
+        videoAllowed: false
+      },
+      {
+        id: "ultimate",
+        name: "Ultimate Adventure",
+        price: 95000,
+        priceFormatted: "Rp95.000",
+        demoUrl: "https://levelupbirthday.netlify.app/",
+        password: null,
+        desc_id: "Petualangan mini games bertingkat, timeline kenangan 5 momen berkesan, rundown acara, surat, dan sertifikat resmi.",
+        desc_en: "Multi-level game world, 5-moment memory timeline flashback, event rundown, personal letter, and official certificate.",
+        specs: "5 Mini Games • Memory Timeline • Rundown • Max 10 Foto",
+        photoLimit: "Maksimal 10 Foto",
+        videoAllowed: false
+      },
+      {
+        id: "pixel",
+        name: "Pixel",
+        price: 90000,
+        priceFormatted: "Rp90.000",
+        demoUrl: "https://continuee-kay.netlify.app/",
+        password: "2024",
+        desc_id: "Nuansa retro 8-bit & arcade nostalgia, proteksi password 4 angka, animasi teks pixel dan pemutar musik retro.",
+        desc_en: "Nostalgic 8-bit arcade aesthetic with 4-digit PIN lock, retro animated pixel typography, and vintage music player.",
+        specs: "PIN: 2024 • Retro 8-Bit • Gallery • Audio Player",
+        photoLimit: "Maksimal 8 Foto",
+        videoAllowed: false
+      },
+      {
+        id: "cinematic",
+        name: "Cinematic",
+        price: 70000,
+        priceFormatted: "Rp70.000",
+        demoUrl: "https://wishlygift.netlify.app/",
+        password: "1234",
+        desc_id: "Tampilan sinematik elegan kelas atas. Mendukung video lanskap, rundown acara, tempat favorit, hadiah, dan surat panjang.",
+        desc_en: "Luxury widescreen cinematic experience. Supports landscape video, event rundown, favorite locations, and long letter.",
+        specs: "PIN: 1234 • Landscape Video • 10 Foto • Rundown",
+        photoLimit: "Maksimal 10 Foto",
+        videoAllowed: true
+      },
+      {
+        id: "countdown",
+        name: "Countdown",
+        price: 65000,
+        priceFormatted: "Rp65.000",
+        demoUrl: "https://happybirthdaynadinn.netlify.app/",
+        password: null,
+        desc_id: "Penghitung waktu mundur presisi hingga detik momen spesial, galeri memori komprehensif, dan video perayaan lanskap.",
+        desc_en: "Live real-time countdown timer to the exact celebration moment, rich memory gallery, and landscape video.",
+        specs: "Live Timer • 8–12 Foto • 1 Video (<40MB) • Wish",
+        photoLimit: "8–12 Foto",
+        videoAllowed: true
+      },
+      {
+        id: "gfday",
+        name: "GF Day",
+        price: 65000,
+        priceFormatted: "Rp65.000",
+        demoUrl: "https://specialforyoubbyy.netlify.app/",
+        password: "1006",
+        desc_id: "Didesain penuh keromantisan dan kehangatan personal. Dilengkapi video horizontal, ucapan manis, dan galeri kenangan.",
+        desc_en: "Romantic and affectionate editorial design tailored for your significant other. Includes video, music, and love gallery.",
+        specs: "PIN: 1006 • 8–12 Foto • Video • Wish Message",
+        photoLimit: "8–12 Foto",
+        videoAllowed: true
+      },
+      {
+        id: "sweet",
+        name: "Sweet",
+        price: 60000,
+        priceFormatted: "Rp60.000",
+        demoUrl: "https://natanday.netlify.app/",
+        password: "1234",
+        desc_id: "Paket manis serbaguna dengan dresscode hari H, jadwal rundown acara, kunci password, serta video kenangan.",
+        desc_en: "Charming all-in-one celebration page featuring event dresscode, party rundown, 4-digit PIN lock, and video.",
+        specs: "PIN: 1234 • Dresscode • Rundown • Max 10 Foto",
+        photoLimit: "Maksimal 10 Foto",
+        videoAllowed: true
+      },
+      {
+        id: "flower",
+        name: "Flower Basic",
+        price: 50000,
+        priceFormatted: "Rp50.000",
+        demoUrl: "https://chaptertwoo.netlify.app/",
+        password: null,
+        desc_id: "Tema botanical & floral yang lembut dan estetis. Pilihan sempurna untuk apresiasi, ulang tahun, dan ucapan hangat.",
+        desc_en: "Soft botanical and floral aesthetic. Ideal for heartfelt appreciation, birthday milestones, and warm personal greetings.",
+        specs: "Botanical Art • Maks 5 Foto • Domain • Lagu",
+        photoLimit: "Maksimal 5 Foto",
+        videoAllowed: false
+      },
+      {
+        id: "simple",
+        name: "Simple",
+        price: 40000,
+        priceFormatted: "Rp40.000",
+        demoUrl: "https://birthday4u.netlify.app/",
+        password: "2345",
+        desc_id: "Format ringkas dan berbobot: chat favorit berkesan, letter pembuka & penutup, 6 foto pilihan, dan password 4 digit.",
+        desc_en: "Clean and high-impact layout: favorite chat highlights, opening & closing letters, 6 photos, and 4-digit password.",
+        specs: "PIN: 2345 • 6 Foto • Favorite Chat • 2 Letters",
+        photoLimit: "Tepat 6 Foto",
+        videoAllowed: false
+      },
+      {
+        id: "lovewall",
+        name: "Love Wall",
+        price: 25000,
+        priceFormatted: "Rp25.000",
+        demoUrl: "https://lailagendut.netlify.app/",
+        password: null,
+        desc_id: "Teks 3D interaktif dan dinding cinta sederhana namun membekas. Cukup siapkan lagu, 3 foto, dan ucapan singkat.",
+        desc_en: "Interactive 3D text typography and memorable love wall. Quick setup with 1 song, 3 photos, and a brief heartfelt message.",
+        specs: "3D Text • 3 Foto • 1 Lagu • Ucapan Singkat",
+        photoLimit: "3 Foto",
+        videoAllowed: false
+      }
+    ];
+
+    const I18N = {
+      id: {
+        brand_tagline: "DIGITAL STORY EXPERIENCE",
+        nav_home: "Beranda",
+        nav_story: "Story",
+        nav_catalog: "Katalog",
+        nav_custom: "Kustom",
+        nav_pricing: "Harga",
+        nav_reviews: "Ulasan",
+        nav_faq: "FAQ",
+        btn_custom_header: "Konsultasi",
+        hero_badge: "VOL. 2026 // STUDIO ARCHIVE",
+        hero_meta: "JAKARTA, INDONESIA",
+        hero_line1: "YOUR MOMENT.",
+        hero_line2: "YOUR STORY.",
+        hero_line3: "OUR CREATION.",
+        hero_desc: "Kami menciptakan pengalaman web interaktif yang mengubah momen personal, ulang tahun, dan kenangan berharga menjadi karya digital tak terlupakan.",
+        btn_explore: "Jelajahi Paket ✦",
+        btn_custom_hero: "Pesanan Kustom",
+        hero_sticker: "ORIGINAL ED.",
+        hero_card_sub: "Digital Emotion & Code",
+        story_tag: "CHAPTER 01 // VISUAL JOURNEY",
+        story_p1_title: "EVERY MOMENT HAS A STORY.",
+        story_p1_desc: "Setiap senyuman, tanggal jadian, dan kenangan kecil memiliki arti yang mendalam.",
+        story_p2_title: "ORDINARY GIFTS CAN FEEL PREDICTABLE.",
+        story_p2_desc: "Kado biasa sering kali terlupakan setelah beberapa hari berlalu.",
+        story_p3_title: "WHAT IF YOUR MEMORIES BECAME INTERACTIVE?",
+        story_p3_desc: "Bagaimana jika cerita Anda bisa diklik, dimainkan, dan dinikmati selamanya?",
+        story_p4_title: "WE TURN IDEAS INTO DIGITAL EXPERIENCES.",
+        story_p4_desc: "Dari game mini interaktif hingga visual sinematik dengan musik favorit Anda.",
+        catalog_tag: "COLLECTION ARCHIVE",
+        catalog_headline: "CATALOGUE OF EXPERIENCES",
+        catalog_intro: "10 format website interaktif dengan arsitektur visual unik. Uji coba demo langsung dan pesan melalui form spesifik paket.",
+        btn_try_demo: "Coba Demo",
+        btn_order_pkg: "Pesan Paket",
+        custom_banner_title: "BUTUH KONSEP KHUSUS ATAU BEDA DARI YANG LAIN?",
+        custom_banner_sub: "Punya ide interaksi unik, animasi custom 3D, atau tema khusus? Konsultasikan bersama kami.",
+        btn_custom_request: "Rancang Web Kustom ✦",
+        calc_tag: "ESTIMATOR // ADD-ONS",
+        calc_headline: "HITUNG ESTIMASI KEBUTUHAN",
+        lbl_select_pkg: "Pilih Paket Utama",
+        lbl_extra_sections: "Tambahan Section (+Rp10.000 / section)",
+        lbl_color_change: "Ubah Tema Warna Kustom (+Rp5.000)",
+        opt_no: "Tidak (Default Template)",
+        opt_yes: "Ya (+Rp5.000)",
+        lbl_total_estimate: "ESTIMASI TOTAL:",
+        speed_tag: "STUDIO STANDARDS",
+        speed_headline: "KECEPATAN & KOMITMEN",
+        speed_reg_title: "REGULAR WEBSITE — 1 HARI",
+        speed_reg_desc: "Untuk pesanan dengan data lengkap yang siap diproses sebelum pukul 22.00 WIB.",
+        speed_cst_title: "CUSTOM WEBSITE — 2–3 HARI",
+        speed_cst_desc: "Untuk kustomisasi fitur, animasi tingkat lanjut, atau kebutuhan khusus.",
+        speed_resp_title: "RESPON CEPAT WHATSAPP",
+        speed_resp_desc: "Komunikasi langsung dengan CODE CODER. Selama hari libur tetap diupayakan respon dalam 24 jam.",
+        review_tag: "TESTIMONIALS & FEEDBACK",
+        review_headline: "APA KATA MEREKA",
+        review_form_title: "KIRIM TESTIMONI ANDA",
+        review_form_desc: "Pernah memesan di CODE CODER? Tulis ulasan Anda untuk dipublikasikan setelah verifikasi.",
+        lbl_your_name: "Nama Anda",
+        lbl_pkg_used: "Paket yang Dipesan",
+        lbl_your_feedback: "Kesan & Ulasan",
+        btn_submit_review: "Kirim Testimoni",
+        faq_tag: "KNOWLEDGE BASE",
+        faq_headline: "PERTANYAAN UMUM",
+        faq_q1: "Berapa lama website gift akan aktif setelah dibuat?",
+        faq_a1: "Website Anda di-host secara permanen dan tetap dapat diakses kapan saja tanpa biaya bulanan tambahan.",
+        faq_q2: "Bagaimana cara mengirimkan foto dan file musik?",
+        faq_a2: "Setelah Anda mengisi form order spesifik paket, ringkasan akan diarahkan ke WhatsApp resmi CODE CODER. Anda dapat mengirimkan foto dan audio langsung melalui chat WhatsApp.",
+        faq_q3: "Apakah saya bisa mengubah tema warna dan teks ucapan?",
+        faq_a3: "Tentu bisa. Teks ucapan dan foto sudah termasuk dalam paket. Perubahan tema warna kustom dikenakan biaya tambahan Rp5.000.",
+        faq_q4: "Bagaimana jika saya memerlukan revisi foto atau kata-kata?",
+        faq_a4: "Kami memberikan kesempatan revisi minor teks dan susunan foto sebelum link resmi final Anda bagikan kepada penerima kado.",
+        footer_bio: "Studio kreatif digital web gift & interactive storytelling. Mengubah memori dan perasaan Anda menjadi karya interaktif nyata.",
+        footer_contact: "KONTAK",
+        footer_speed: "WAKTU OPERASIONAL",
+        step_1_title: "Info Dasar",
+        step_2_title: "Spesifikasi Paket",
+        step_3_title: "Media & Pesan",
+        step_4_title: "Konfirmasi & WA",
+        form_title_s1: "LANGKAH 1: INFORMASI PEMESAN",
+        form_lbl_cust_name: "Nama Pemesan *",
+        form_lbl_cust_wa: "Nomor WhatsApp Aktif *",
+        form_lbl_recipient: "Nama Penerima Website *",
+        form_lbl_occasion: "Momen / Keperluan *",
+        form_lbl_domain: "Nama Domain / Link Website (Tanpa Spasi) *",
+        form_hint_domain: "Contoh benar: `happybirthdaynisa` | Jangan gunakan spasi atau simbol.",
+        form_title_s2: "LANGKAH 2: DETAIL SPESIFIK PAKET",
+        form_title_s3: "LANGKAH 3: MEDIA, MUSIK & UCAPAN",
+        form_lbl_song: "Lagu Favorit (Judul - Penyanyi / Link Spotify) *",
+        form_lbl_letter: "Pesan Utama / Surat untuk Penerima *",
+        form_lbl_notes: "Catatan Tambahan / Request Khusus (Opsional)",
+        form_title_s4: "LANGKAH 4: RINGKASAN & KIRIM KE WHATSAPP",
+        form_review_desc: "Silakan periksa kembali detail pesanan Anda. Saat tombol ditekan, WhatsApp akan terbuka otomatis dengan data ini.",
+        form_wa_photo_notice: "📌 Catatan Pengiriman File: Foto dan video dapat Anda kirimkan langsung melalui chat WhatsApp resmi CODE CODER agar kualitas file tetap tajam dan asli."
+      },
+      en: {
+        brand_tagline: "DIGITAL STORY EXPERIENCE",
+        nav_home: "Home",
+        nav_story: "Story",
+        nav_catalog: "Catalog",
+        nav_custom: "Custom",
+        nav_pricing: "Pricing",
+        nav_reviews: "Reviews",
+        nav_faq: "FAQ",
+        btn_custom_header: "Consultation",
+        hero_badge: "VOL. 2026 // STUDIO ARCHIVE",
+        hero_meta: "JAKARTA, INDONESIA",
+        hero_line1: "YOUR MOMENT.",
+        hero_line2: "YOUR STORY.",
+        hero_line3: "OUR CREATION.",
+        hero_desc: "We design premium interactive websites that transform personal milestones, anniversaries, and precious memories into unforgettable digital art.",
+        btn_explore: "Explore Packages ✦",
+        btn_custom_hero: "Custom Order",
+        hero_sticker: "ORIGINAL ED.",
+        hero_card_sub: "Digital Emotion & Code",
+        story_tag: "CHAPTER 01 // VISUAL JOURNEY",
+        story_p1_title: "EVERY MOMENT HAS A STORY.",
+        story_p1_desc: "Every smile, milestone date, and subtle memory holds profound significance.",
+        story_p2_title: "ORDINARY GIFTS CAN FEEL PREDICTABLE.",
+        story_p2_desc: "Physical gifts often lose their novelty just days after being received.",
+        story_p3_title: "WHAT IF YOUR MEMORIES BECAME INTERACTIVE?",
+        story_p3_desc: "What if your love story could be explored, played, and relived forever in a browser?",
+        story_p4_title: "WE TURN IDEAS INTO DIGITAL EXPERIENCES.",
+        story_p4_desc: "From interactive mini games to cinematic widescreen visuals scored to your soundtrack.",
+        catalog_tag: "COLLECTION ARCHIVE",
+        catalog_headline: "CATALOGUE OF EXPERIENCES",
+        catalog_intro: "10 distinctive interactive website architectures. Test live demos and order directly through package-tailored forms.",
+        btn_try_demo: "Try Demo",
+        btn_order_pkg: "Order Package",
+        custom_banner_title: "LOOKING FOR A COMPLETELY BESPOKE CONCEPT?",
+        custom_banner_sub: "Have a unique interactive mechanic, 3D visual art, or complex vision? Let's engineer it together.",
+        btn_custom_request: "Design Custom Web ✦",
+        calc_tag: "ESTIMATOR // ADD-ONS",
+        calc_headline: "ESTIMATE YOUR PROJECT",
+        lbl_select_pkg: "Select Base Package",
+        lbl_extra_sections: "Additional Section (+Rp10.000 / section)",
+        lbl_color_change: "Custom Theme Colors (+Rp5.000)",
+        opt_no: "No (Default Theme)",
+        opt_yes: "Yes (+Rp5.000)",
+        lbl_total_estimate: "ESTIMATED TOTAL:",
+        speed_tag: "STUDIO STANDARDS",
+        speed_headline: "SPEED & RELIABILITY",
+        speed_reg_title: "REGULAR WEBSITE — 1 DAY",
+        speed_reg_desc: "For orders submitted with finalized materials before 10:00 PM WIB (GMT+7).",
+        speed_cst_title: "CUSTOM WEBSITE — 2–3 DAYS",
+        speed_cst_desc: "For advanced interactivity, tailored 3D components, and unique requests.",
+        speed_resp_title: "FAST WHATSAPP RESPONSE",
+        speed_resp_desc: "Direct contact with CODE CODER founders. 24-hour responsiveness maintained during holidays.",
+        review_tag: "TESTIMONIALS & FEEDBACK",
+        review_headline: "WHAT CLIENTS SAY",
+        review_form_title: "SUBMIT YOUR TESTIMONIAL",
+        review_form_desc: "Ordered from CODE CODER before? Share your experience to be published after verification.",
+        lbl_your_name: "Your Name",
+        lbl_pkg_used: "Package Ordered",
+        lbl_your_feedback: "Feedback & Experience",
+        btn_submit_review: "Submit Review",
+        faq_tag: "KNOWLEDGE BASE",
+        faq_headline: "FREQUENTLY ASKED QUESTIONS",
+        faq_q1: "How long will our gift website stay online?",
+        faq_a1: "Your custom website is permanently hosted and accessible anytime with zero monthly maintenance fees.",
+        faq_q2: "How do I provide photos and music files?",
+        faq_a2: "Once you complete the package-specific form, your order summary redirects to official WhatsApp where you can send high-resolution media directly.",
+        faq_q3: "Can I customize the color scheme and written letters?",
+        faq_a3: "Yes, completely! Custom text and photos are included in every package. Full color theme customization is available for just +Rp5.000.",
+        faq_q4: "What if I need minor edits or text revisions?",
+        faq_a4: "We provide complimentary minor revisions for typo adjustments and photo order before you share the final link with your recipient.",
+        footer_bio: "Creative digital gift studio & interactive storytelling platform. Turning human emotion and memories into digital keepsakes.",
+        footer_contact: "CONTACT",
+        footer_speed: "OPERATING HOURS",
+        step_1_title: "Basic Info",
+        step_2_title: "Package Specs",
+        step_3_title: "Media & Message",
+        step_4_title: "Confirm & WA",
+        form_title_s1: "STEP 1: CUSTOMER DETAILS",
+        form_lbl_cust_name: "Your Name *",
+        form_lbl_cust_wa: "Active WhatsApp Number *",
+        form_lbl_recipient: "Recipient's Name *",
+        form_lbl_occasion: "Occasion / Purpose *",
+        form_lbl_domain: "Website Domain / URL Slug (No Spaces) *",
+        form_hint_domain: "Correct example: `happybirthdaynisa` | Avoid spaces or special characters.",
+        form_title_s2: "STEP 2: PACKAGE-SPECIFIC FIELDS",
+        form_title_s3: "STEP 3: MEDIA, MUSIC & LETTERS",
+        form_lbl_song: "Song Choice (Title - Artist or Spotify Link) *",
+        form_lbl_letter: "Main Letter / Heartfelt Message *",
+        form_lbl_notes: "Additional Notes / Special Wishes (Optional)",
+        form_title_s4: "STEP 4: SUMMARY & WHATSAPP REDIRECT",
+        form_review_desc: "Please review your order details. Clicking below will open official WhatsApp with your formatted order.",
+        form_wa_photo_notice: "📌 Media Dispatch Note: You can transmit high-resolution photos and videos directly in your WhatsApp conversation with CODE CODER."
+      }
+    };
+
+    let currentLang = localStorage.getItem('codecoder_lang') || 'id';
+    let currentSelectedPackage = PACKAGES[0];
+    let isCustomOrder = false;
+    let currentStep = 1;
+
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobile-drawer');
+      const btn = document.getElementById('hamburger-btn');
+      drawer.classList.toggle('active');
+      btn.classList.toggle('active');
+    }
+
+    function closeMobileMenu() {
+      const drawer = document.getElementById('mobile-drawer');
+      const btn = document.getElementById('hamburger-btn');
+      if (drawer) drawer.classList.remove('active');
+      if (btn) btn.classList.remove('active');
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('codecoder_lang', lang);
+      window.CODECODER_LANG = lang;
+
+      // Desktop switcher
+      document.getElementById('btn-lang-id')?.classList.toggle('active', lang === 'id');
+      document.getElementById('btn-lang-en')?.classList.toggle('active', lang === 'en');
+      // Mobile switcher
+      document.getElementById('m-btn-lang-id')?.classList.toggle('active', lang === 'id');
+      document.getElementById('m-btn-lang-en')?.classList.toggle('active', lang === 'en');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[lang] && I18N[lang][key]) {
+          el.innerHTML = I18N[lang][key];
+        }
+      });
+
+      renderCatalog();
+      calculateTotal();
+
+      // Motion layer: the catalogue is rebuilt, so its reveals are rebound
+      if (window.CCMotion) window.CCMotion.refresh();
+
+      // Customer review system (separate dictionary, same switcher)
+      if (window.CCReviews) window.CCReviews.applyLanguage();
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalog-grid-mount');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      PACKAGES.forEach((pkg, idx) => {
+        const desc = currentLang === 'id' ? pkg.desc_id : pkg.desc_en;
+        const btnDemoText = currentLang === 'id' ? "Coba Demo" : "Try Demo";
+        const btnOrderText = currentLang === 'id' ? "Pesan Paket" : "Order Package";
+        const passText = pkg.password ? `PIN: ${pkg.password}` : (pkg.id === 'ultimate' ? "5 Mini Games" : "No PIN");
+
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+          <div class="product-topbar">
+            <span>#0${idx + 1} // CODE CODER</span>
+            <span style="color:var(--signal-red);">${passText}</span>
+          </div>
+          <div class="product-stage">
+            <span class="product-badge-accent">${pkg.videoAllowed ? "VIDEO + PHOTO" : "PHOTOS"}</span>
+            <h3 class="product-name">${pkg.name}</h3>
+            <div class="product-price">${pkg.priceFormatted}</div>
+          </div>
+          <div class="product-body">
+            <p class="product-desc">${desc}</p>
+            <div class="product-meta-specs">${pkg.specs}</div>
+            <div class="product-action-row">
+              <a href="${pkg.demoUrl}" target="_blank" rel="noopener" class="btn-demo">
+                ${btnDemoText} ↗
+              </a>
+              <button class="btn-order-pkg" onclick="openOrderModal('${pkg.id}')">
+                ${btnOrderText} ✦
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openOrderModal(packageId) {
+      isCustomOrder = false;
+      const pkg = PACKAGES.find(p => p.id === packageId) || PACKAGES[0];
+      currentSelectedPackage = pkg;
+
+      document.getElementById('modal-title-display').innerText = `${pkg.name.toUpperCase()} — ${pkg.priceFormatted}`;
+      document.getElementById('modal-pkg-badge').innerText = `CODE CODER // ${pkg.specs}`;
+
+      buildPackageSpecificFields(pkg);
+      document.getElementById('order-modal-overlay').classList.add('active');
+      goToStep(1);
+    }
+
+    function openCustomOrderModal() {
+      isCustomOrder = true;
+      currentSelectedPackage = {
+        id: "custom",
+        name: "Custom Website",
+        priceFormatted: "Quotation / Custom",
+        specs: "Bespoke Features",
+        photoLimit: "Sesuai Konsep",
+        videoAllowed: true
+      };
+
+      document.getElementById('modal-title-display').innerText = currentLang === 'id' ? "PROYEK WEBSITE KUSTOM" : "BESPOKE WEBSITE PROJECT";
+      document.getElementById('modal-pkg-badge').innerText = "CUSTOM INTERACTIVE LAB";
+
+      buildCustomFields();
+      document.getElementById('order-modal-overlay').classList.add('active');
+      goToStep(1);
+    }
+
+    function closeOrderModal() {
+      document.getElementById('order-modal-overlay').classList.remove('active');
+    }
+
+    function buildPackageSpecificFields(pkg) {
+      const mount = document.getElementById('dynamic-fields-mount');
+      const mediaNotice = document.getElementById('media-requirement-notice');
+      mount.innerHTML = '';
+
+      mediaNotice.innerHTML = `
+        <strong>${currentLang === 'id' ? 'Ketentuan Media Paket:' : 'Media Specifications:'}</strong>
+        ${pkg.photoLimit}. ${pkg.videoAllowed ? (currentLang === 'id' ? 'Mendukung 1 video horizontal/landscape (<40MB).' : 'Supports 1 horizontal/landscape video (<40MB).') : (currentLang === 'id' ? 'Format ini fokus pada rangkaian foto kurasi.' : 'This layout is curated for photographs.')}
+      `;
+
+      if (pkg.id === 'fullgames') {
+        mount.innerHTML = `
+          <div class="form-group">
+            <label class="form-label">Tujuan Tombol Gift / Reward *</label>
+            <input type="text" class="form-input" id="field_fullgames_reward" required placeholder="Nomor WhatsApp atau URL hadiah (Contoh: https://wa.me/0812...)">
+            <p class="helper-text">Nomor WhatsApp atau link yang dituju saat tombol Gift diklik setelah mini game selesai.</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Preferensi Tema Game / Warna</label>
+            <input type="text" class="form-input" id="field_fullgames_theme" placeholder="Contoh: Cute Dino, Retro Arcade, Princess Pink">
+          </div>
+        `;
+      } else if (pkg.id === 'ultimate') {
+        mount.innerHTML = `
+          <div class="notice-box">
+            👑 <strong>Paket Ultimate Adventure:</strong> Dilengkapi 5 level mini game tanpa password, rundown acara, hadiah, dan 5 momen cerita.
+          </div>
+          <div class="grid-2-col">
+            <div class="form-group">
+              <label class="form-label">Tanggal Lahir Penerima (DD/MM/YYYY) *</label>
+              <input type="text" class="form-input" id="field_ult_birthdate" placeholder="Contoh: 06/11/2007" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Hadiah / Gift yang Diberikan</label>
+              <input type="text" class="form-input" id="field_ult_gift" placeholder="Contoh: Sepatu impian / Kalung">
+            </div>
+          </div>
+          <div class="grid-2-col">
+            <div class="form-group">
+              <label class="form-label">Susunan / Rundown Acara Hari H</label>
+              <input type="text" class="form-input" id="field_ult_rundown" placeholder="Contoh: 10:00 Arrival, 12:00 Cake, 13:00 Lunch">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Lokasi Favorit / Acara</label>
+              <input type="text" class="form-input" id="field_ult_location" placeholder="Contoh: Ciwidey / Jakarta Convention Center">
+            </div>
+          </div>
+          <h5 style="font-family:var(--font-mono); margin: 12px 0 6px; font-size:0.85rem;">⏳ 5 MOMEN TIMELINE MEMORIES (Level 5 Game):</h5>
+          <div class="grid-2-col">
+            <div class="form-group"><input type="text" class="form-input" id="field_ult_m1" placeholder="Momen 1 (Tahun & Cerita: Misal 2024 First Date)"></div>
+            <div class="form-group"><input type="text" class="form-input" id="field_ult_m2" placeholder="Momen 2 (Tahun & Cerita)"></div>
+            <div class="form-group"><input type="text" class="form-input" id="field_ult_m3" placeholder="Momen 3 (Tahun & Cerita)"></div>
+            <div class="form-group"><input type="text" class="form-input" id="field_ult_m4" placeholder="Momen 4 (Tahun & Cerita)"></div>
+          </div>
+          <div class="form-group"><input type="text" class="form-input" id="field_ult_m5" placeholder="Momen 5 (Tahun & Cerita)"></div>
+        `;
+      } else if (pkg.id === 'pixel') {
+        mount.innerHTML = `
+          <div class="grid-2-col">
+            <div class="form-group">
+              <label class="form-label">Password 4 Angka Website (Default: 2024)</label>
+              <input type="text" class="form-input" id="field_pixel_pin" maxlength="4" value="2024">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tanggal Ulang Tahun / Momen</label>
+              <input type="text" class="form-input" id="field_pixel_date" placeholder="DD/MM/YYYY">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tema Pixel Art / Nuansa Warna</label>
+            <input type="text" class="form-input" id="field_pixel_theme" placeholder="Contoh: 8-Bit Cyberpunk, Game Boy Green, Retro Sunset">
+          </div>
+        `;
+      } else if (pkg.id === 'cinematic') {
+        mount.innerHTML = `
+          <div class="grid-2-col">
+            <div class="form-group">
+              <label class="form-label">Password 4 Angka (Default: 1234)</label>
+              <input type="text" class="form-input" id="field_cinema_pin" maxlength="4" value="1234">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tanggal Lahir Penerima</label>
+              <input type="text" class="form-input" id="field_cinema_date" placeholder="DD/MM/YYYY">
+            </div>
+          </div>
+          <div class="grid-2-col">
+            <div class="form-group">
+              <label class="form-label">Hadiah / Hadiah Kejutan</label>
+              <input type="text" class="form-input" id="field_cinema_gift" placeholder="Contoh: Buket Bunga & Tiket Liburan">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tempat Favorit (Favorite Place)</label>
+              <input type="text" class="form-input" id="field_cinema_place" placeholder="Contoh: Pantai Kuta / Coffee Shop Pertama">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rundown Acara (Opsional)</label>
+            <input type="text" class="form-input" id="field_cinema_rundown" placeholder="Contoh: 18:00 Dinner, 20:00 Candle Light">
+          </div>
+        `;
+      } else if (pkg.id === 'countdown' || pkg.id === 'gfday') {
+        mount.innerHTML = `
+          <div class="grid-2-col">
+            <div class="form-group">
+              <label class="form-label">Tanggal Lahir / Target Countdown (DD/MM/YYYY) *</label>
+              <input type="text" class="form-input" id="field_cd_date" required placeholder="Contoh: 15/06/2026">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Jam Target Countdown (WIB) *</label>
+              <input type="text" class="form-input" id="field_cd_time" placeholder="Contoh: 00:00 WIB">
+            </div>
+          </div>
+          <div class="grid-2-col">
+            <div class="form-group">
+              <label class="form-label">Wish / Harapan Singkat</label>
+              <input type="text" class="form-input" id="field_cd_wish" placeholder="Harapan utama untuk tahun ini">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tema Khusus</label>
+              <input type="text" class="form-input" id="field_cd_theme" placeholder="Contoh: Romantis, Aesthetic, Elegant, Cute">
+            </div>
+          </div>
+        `;
+      } else if (pkg.id === 'sweet') {
+        mount.innerHTML = `
+          <div class="grid-2-col">
+            <div class="form-group">
+              <label class="form-label">Password 4 Angka (Default: 1234)</label>
+              <input type="text" class="form-input" id="field_sweet_pin" maxlength="4" value="1234">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tanggal Lahir Penerima</label>
+              <input type="text" class="form-input" id="field_sweet_date" placeholder="DD/MM/YYYY">
+            </div>
+          </div>
+          <div class="grid-2-col">
+            <div class="form-group">
+              <label class="form-label">Dresscode Acara Hari H</label>
+              <input type="text" class="form-input" id="field_sweet_dresscode" placeholder="Contoh: Pastel Vintage / Earth Tone">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Rundown Acara</label>
+              <input type="text" class="form-input" id="field_sweet_rundown" placeholder="Contoh: 19:00 Gala Dinner, 20:30 Games">
+            </div>
+          </div>
+        `;
+      } else if (pkg.id === 'flower') {
+        mount.innerHTML = `
+          <div class="form-group">
+            <label class="form-label">Preferensi Gaya Bunga / Botanical</label>
+            <input type="text" class="form-input" id="field_flower_style" placeholder="Contoh: Red Rose Romantic, Daisy Yellow, Lavender Minimalist">
+          </div>
+        `;
+      } else if (pkg.id === 'simple') {
+        mount.innerHTML = `
+          <div class="grid-2-col">
+            <div class="form-group">
+              <label class="form-label">Password 4 Angka (Default: 2345)</label>
+              <input type="text" class="form-input" id="field_simple_pin" maxlength="4" value="2345">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tanggal Lahir Penerima</label>
+              <input type="text" class="form-input" id="field_simple_date" placeholder="DD/MM/YYYY">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Chat Favorite (Pesan / Screenshot Chat Berkesan) *</label>
+            <textarea class="form-textarea" id="field_simple_chat" rows="2" placeholder="Tuliskan isi chat atau kutipan chat yang ingin ditampilkan..."></textarea>
+          </div>
+          <div class="grid-2-col">
+            <div class="form-group">
+              <label class="form-label">Letter Pembuka *</label>
+              <input type="text" class="form-input" id="field_simple_intro" placeholder="Ucapan pembuka..." required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Letter Penutup *</label>
+              <input type="text" class="form-input" id="field_simple_outro" placeholder="Pesan penutup..." required>
+            </div>
+          </div>
+        `;
+      } else if (pkg.id === 'lovewall') {
+        mount.innerHTML = `
+          <div class="form-group">
+            <label class="form-label">Ucapan / Wish Singkat Dinding Cinta *</label>
+            <input type="text" class="form-input" id="field_lovewall_wish" placeholder="Contoh: Always with you, every single day." required>
+          </div>
+        `;
+      }
+    }
+
+    function buildCustomFields() {
+      const mount = document.getElementById('dynamic-fields-mount');
+      const mediaNotice = document.getElementById('media-requirement-notice');
+      mediaNotice.innerHTML = `
+        <strong>Proyek Kustom:</strong> Desain dan file media akan disesuaikan dengan konsep teknis yang Anda diskusikan bersama developer CODE CODER.
+      `;
+      mount.innerHTML = `
+        <div class="form-group">
+          <label class="form-label">Konsep Website yang Diinginkan *</label>
+          <textarea class="form-textarea" id="field_cst_concept" rows="3" required placeholder="Ceritakan konsep impian Anda (misal: 3D interactive room, map perjalanan, audio visual khusus)..."></textarea>
+        </div>
+        <div class="grid-2-col">
+          <div class="form-group">
+            <label class="form-label">Fitur Khusus yang Dibutuhkan</label>
+            <input type="text" class="form-input" id="field_cst_features" placeholder="Contoh: Audio voice note, kuis interaktif, augmented reality">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Link Referensi Desain / Website</label>
+            <input type="text" class="form-input" id="field_cst_ref" placeholder="Link website atau Pinterest">
+          </div>
+        </div>
+        <div class="grid-2-col">
+          <div class="form-group">
+            <label class="form-label">Estimasi Anggaran / Budget</label>
+            <input type="text" class="form-input" id="field_cst_budget" placeholder="Contoh: Rp150.000 - Rp300.000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Target Tanggal Deadline *</label>
+            <input type="text" class="form-input" id="field_cst_deadline" placeholder="DD/MM/YYYY" required>
+          </div>
+        </div>
+      `;
+    }
+
+    function goToStep(step) {
+      if (step < 1 || step > 4) return;
+      currentStep = step;
+
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`pane-step-${i}`).classList.toggle('active', i === step);
+        const node = document.getElementById(`node-step-${i}`);
+        node.classList.toggle('active', i === step);
+        node.classList.toggle('completed', i < step);
+      }
+
+      document.getElementById('btn-modal-prev').style.display = step > 1 ? 'inline-flex' : 'none';
+      document.getElementById('btn-modal-next').style.display = step < 4 ? 'inline-flex' : 'none';
+      document.getElementById('btn-modal-submit').style.display = step === 4 ? 'inline-flex' : 'none';
+
+      if (step === 4) {
+        populateReviewTable();
+      }
+    }
+
+    function handleStepNext() {
+      if (currentStep === 1) {
+        const name = document.getElementById('input_cust_name').value.trim();
+        const wa = document.getElementById('input_cust_wa').value.trim();
+        const rec = document.getElementById('input_recipient_name').value.trim();
+        const occ = document.getElementById('input_occasion').value.trim();
+        const dom = document.getElementById('input_domain_name').value.trim();
+
+        if (!name || !wa || !rec || !occ || !dom) {
+          alert(currentLang === 'id' ? "Mohon lengkapi semua kolom wajib di Langkah 1." : "Please complete all required fields in Step 1.");
+          return;
+        }
+      } else if (currentStep === 3) {
+        const song = document.getElementById('input_song').value.trim();
+        const letter = document.getElementById('input_letter').value.trim();
+        if (!song || !letter) {
+          alert(currentLang === 'id' ? "Mohon cantumkan lagu dan isi pesan/surat di Langkah 3." : "Please provide your song choice and personal message in Step 3.");
+          return;
+        }
+      }
+      goToStep(currentStep + 1);
+    }
+
+    function populateReviewTable() {
+      const table = document.getElementById('review-table-body');
+      const name = document.getElementById('input_cust_name').value;
+      const wa = document.getElementById('input_cust_wa').value;
+      const rec = document.getElementById('input_recipient_name').value;
+      const occ = document.getElementById('input_occasion').value;
+      const dom = document.getElementById('input_domain_name').value;
+      const song = document.getElementById('input_song').value;
+
+      table.innerHTML = `
+        <tr><td>${currentLang === 'id' ? 'Paket Terpilih' : 'Package'}</td><td><strong>${currentSelectedPackage.name} (${currentSelectedPackage.priceFormatted})</strong></td></tr>
+        <tr><td>${currentLang === 'id' ? 'Pemesan' : 'Customer'}</td><td>${name} (${wa})</td></tr>
+        <tr><td>${currentLang === 'id' ? 'Penerima Web' : 'Recipient'}</td><td>${rec}</td></tr>
+        <tr><td>${currentLang === 'id' ? 'Momen' : 'Occasion'}</td><td>${occ}</td></tr>
+        <tr><td>${currentLang === 'id' ? 'Link Website' : 'Target Slug'}</td><td><code>${dom}</code></td></tr>
+        <tr><td>${currentLang === 'id' ? 'Pilihan Musik' : 'Music Choice'}</td><td>${song}</td></tr>
+      `;
+    }
+
+    function submitToWhatsApp() {
+      const name = document.getElementById('input_cust_name').value.trim();
+      const wa = document.getElementById('input_cust_wa').value.trim();
+      const rec = document.getElementById('input_recipient_name').value.trim();
+      const occ = document.getElementById('input_occasion').value.trim();
+      const dom = document.getElementById('input_domain_name').value.trim();
+      const song = document.getElementById('input_song').value.trim();
+      const letter = document.getElementById('input_letter').value.trim();
+      const notes = document.getElementById('input_special_notes').value.trim();
+
+      let msg = "";
+
+      if (currentLang === 'id') {
+        msg += `✨ *FORMAT ORDER CODE CODER — ${currentSelectedPackage.name.toUpperCase()}* ✨\n\n`;
+        msg += `Halo CODE CODER! Saya ingin memesan website kado dengan rincian berikut:\n\n`;
+        msg += `👤 *Data Pemesan:*\n`;
+        msg += `• Nama Pemesan: ${name}\n`;
+        msg += `• WhatsApp Pemesan: ${wa}\n`;
+        msg += `• Paket: *${currentSelectedPackage.name}* (${currentSelectedPackage.priceFormatted})\n\n`;
+        msg += `🎁 *Data Penerima & Website:*\n`;
+        msg += `• Nama Penerima: ${rec}\n`;
+        msg += `• Momen / Acara: ${occ}\n`;
+        msg += `• Nama Domain / Link: ${dom}\n`;
+        msg += `• Pilihan Musik: ${song}\n\n`;
+
+        if (currentSelectedPackage.id === 'fullgames') {
+          const reward = document.getElementById('field_fullgames_reward')?.value || "-";
+          const theme = document.getElementById('field_fullgames_theme')?.value || "-";
+          msg += `🎮 *Detail Full Games:*\n• Reward Link/WA: ${reward}\n• Tema/Warna: ${theme}\n\n`;
+        } else if (currentSelectedPackage.id === 'ultimate') {
+          const bdate = document.getElementById('field_ult_birthdate')?.value || "-";
+          const gift = document.getElementById('field_ult_gift')?.value || "-";
+          const rundown = document.getElementById('field_ult_rundown')?.value || "-";
+          const loc = document.getElementById('field_ult_location')?.value || "-";
+          const m1 = document.getElementById('field_ult_m1')?.value || "-";
+          const m2 = document.getElementById('field_ult_m2')?.value || "-";
+          const m3 = document.getElementById('field_ult_m3')?.value || "-";
+          const m4 = document.getElementById('field_ult_m4')?.value || "-";
+          const m5 = document.getElementById('field_ult_m5')?.value || "-";
+          msg += `👑 *Detail Paket Ultimate:*\n• Tanggal Lahir: ${bdate}\n• Hadiah: ${gift}\n• Rundown: ${rundown}\n• Lokasi: ${loc}\n`;
+          msg += `⏳ *Timeline 5 Momen:*\n1. ${m1}\n2. ${m2}\n3. ${m3}\n4. ${m4}\n5. ${m5}\n\n`;
+        } else if (currentSelectedPackage.id === 'pixel') {
+          const pin = document.getElementById('field_pixel_pin')?.value || "2024";
+          const date = document.getElementById('field_pixel_date')?.value || "-";
+          const theme = document.getElementById('field_pixel_theme')?.value || "-";
+          msg += `👾 *Detail Pixel:*\n• Password PIN: ${pin}\n• Tanggal Lahir: ${date}\n• Tema: ${theme}\n\n`;
+        } else if (currentSelectedPackage.id === 'cinematic') {
+          const pin = document.getElementById('field_cinema_pin')?.value || "1234";
+          const date = document.getElementById('field_cinema_date')?.value || "-";
+          const gift = document.getElementById('field_cinema_gift')?.value || "-";
+          const place = document.getElementById('field_cinema_place')?.value || "-";
+          const rundown = document.getElementById('field_cinema_rundown')?.value || "-";
+          msg += `🎬 *Detail Cinematic:*\n• Password PIN: ${pin}\n• Tanggal Lahir: ${date}\n• Hadiah: ${gift}\n• Tempat Favorit: ${place}\n• Rundown: ${rundown}\n\n`;
+        } else if (currentSelectedPackage.id === 'countdown' || currentSelectedPackage.id === 'gfday') {
+          const cdate = document.getElementById('field_cd_date')?.value || "-";
+          const ctime = document.getElementById('field_cd_time')?.value || "-";
+          const cwish = document.getElementById('field_cd_wish')?.value || "-";
+          const ctheme = document.getElementById('field_cd_theme')?.value || "-";
+          msg += `🎂 *Detail Acara:*\n• Tanggal Target: ${cdate}\n• Waktu: ${ctime}\n• Wish: ${cwish}\n• Tema: ${ctheme}\n\n`;
+        } else if (currentSelectedPackage.id === 'sweet') {
+          const pin = document.getElementById('field_sweet_pin')?.value || "1234";
+          const date = document.getElementById('field_sweet_date')?.value || "-";
+          const dress = document.getElementById('field_sweet_dresscode')?.value || "-";
+          const rundown = document.getElementById('field_sweet_rundown')?.value || "-";
+          msg += `✨ *Detail Sweet:*\n• Password PIN: ${pin}\n• Tanggal Lahir: ${date}\n• Dresscode: ${dress}\n• Rundown: ${rundown}\n\n`;
+        } else if (currentSelectedPackage.id === 'simple') {
+          const pin = document.getElementById('field_simple_pin')?.value || "2345";
+          const date = document.getElementById('field_simple_date')?.value || "-";
+          const chat = document.getElementById('field_simple_chat')?.value || "-";
+          const intro = document.getElementById('field_simple_intro')?.value || "-";
+          const outro = document.getElementById('field_simple_outro')?.value || "-";
+          msg += `📋 *Detail Simple:*\n• PIN: ${pin}\n• Tanggal Lahir: ${date}\n• Chat Favorit: ${chat}\n• Letter Pembuka: ${intro}\n• Letter Penutup: ${outro}\n\n`;
+        } else if (currentSelectedPackage.id === 'custom') {
+          const concept = document.getElementById('field_cst_concept')?.value || "-";
+          const features = document.getElementById('field_cst_features')?.value || "-";
+          const ref = document.getElementById('field_cst_ref')?.value || "-";
+          const budget = document.getElementById('field_cst_budget')?.value || "-";
+          const deadline = document.getElementById('field_cst_deadline')?.value || "-";
+          msg += `🛠️ *Detail Web Kustom:*\n• Konsep: ${concept}\n• Fitur: ${features}\n• Referensi: ${ref}\n• Budget: ${budget}\n• Deadline: ${deadline}\n\n`;
+        }
+
+        msg += `💌 *Pesan & Catatan:*\n`;
+        msg += `• Pesan/Surat:\n"${letter}"\n\n`;
+        if (notes) msg += `• Catatan Khusus: ${notes}\n\n`;
+        msg += `Terima kasih!`;
+      } else {
+        msg += `✨ *ORDER SPECIFICATION — ${currentSelectedPackage.name.toUpperCase()}* ✨\n\n`;
+        msg += `Hello CODE CODER! I'd like to place an order with the following specifications:\n\n`;
+        msg += `👤 *Customer Details:*\n• Name: ${name}\n• WhatsApp: ${wa}\n• Package: *${currentSelectedPackage.name}* (${currentSelectedPackage.priceFormatted})\n\n`;
+        msg += `🎁 *Recipient & Website:*\n• Recipient: ${rec}\n• Occasion: ${occ}\n• Target Link: ${dom}\n• Song: ${song}\n\n`;
+        msg += `💌 *Letter / Wishes:*\n"${letter}"\n\n`;
+        if (notes) msg += `• Additional Notes: ${notes}\n\n`;
+        msg += `Thank you!`;
+      }
+
+      const encoded = encodeURIComponent(msg);
+      window.open(`https://wa.me/62895626827276?text=${encoded}`, '_blank');
+      closeOrderModal();
+    }
+
+    function calculateTotal() {
+      const pkgSelect = document.getElementById('calc-package');
+      const sectionsInput = document.getElementById('calc-sections');
+      const colorSelect = document.getElementById('calc-color');
+      const display = document.getElementById('calc-total-display');
+
+      if (!pkgSelect || !sectionsInput || !colorSelect || !display) return;
+
+      const pkgVal = parseInt(pkgSelect.value) || 0;
+      const extraSec = (parseInt(sectionsInput.value) || 0) * 10000;
+      const colorVal = parseInt(colorSelect.value) || 0;
+
+      const total = pkgVal + extraSec + colorVal;
+      display.innerText = "Rp" + total.toLocaleString('id-ID');
+    }
+
+    function toggleFaq(el) {
+      const item = el.parentElement;
+      item.classList.toggle('open');
+      const icon = el.querySelector('span:last-child');
+      if (icon) {
+        icon.innerText = item.classList.contains('open') ? '−' : '+';
+      }
+    }
+
+    // Initialize on document ready
+    document.addEventListener('DOMContentLoaded', () => {
+      window.CODECODER_LANG = currentLang;
+      setLanguage(currentLang);
+    });
+  </script>
+
+  <!-- Supabase + customer review system (deferred: never blocks first paint) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script defer src="assets/supabase-config.js"></script>
+  <script defer src="assets/reviews.js"></script>
+
+  <!-- Motion layer (deferred: never blocks first paint) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
+  <script defer src="assets/motion.js"></script>
+</body>
+</html>

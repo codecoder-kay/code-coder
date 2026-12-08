@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CODE CODER — Review Moderation</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400..900&family=DM+Sans:ital,opsz,wght@0,9..40,300..800&family=Space+Mono:ital,wght@0,400;0,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+
+  <div class="adm-wrap">
+
+    <!-- LOGIN -->
+    <section class="adm-login" id="adm-login">
+      <h2 data-a="login_title">MASUK SEBAGAI ADMIN</h2>
+      <p data-a="login_desc">Gunakan akun admin CODE CODER untuk mengelola ulasan pelanggan.</p>
+
+      <div class="adm-alert" id="adm-alert" role="alert"></div>
+
+      <form id="adm-login-form">
+        <div class="adm-field">
+          <label class="adm-label" for="adm-email" data-a="email">Email</label>
+          <input type="email" class="adm-input" id="adm-email" autocomplete="username" required placeholder="admin@studio.id">
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="adm-password" data-a="password">Kata Sandi</label>
+          <input type="password" class="adm-input" id="adm-password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="adm-btn adm-btn--approve" id="adm-signin" style="width: 100%; justify-content: center; padding: 11px 16px;">
+          <span data-a="sign_in">Masuk</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="adm-dashboard" class="adm-hidden">
+      <div class="adm-head">
+        <div>
+          <h1 data-a="title">MODERASI ULASAN</h1>
+          <p><span data-a="subtitle">CODE CODER // REVIEW DESK</span> · <span data-a="signed_in_as">Masuk sebagai</span> <strong id="adm-who">—</strong></p>
+        </div>
+        <div class="adm-actions">
+          <button type="button" class="adm-btn adm-btn--ghost" id="adm-lang-btn">🇮🇩 ID</button>
+          <button type="button" class="adm-btn" id="adm-refresh" data-a="refresh">Muat Ulang</button>
+          <button type="button" class="adm-btn adm-btn--delete" id="adm-signout" data-a="sign_out">Keluar</button>
+        </div>
+      </div>
+
+      <div class="adm-stats">
+        <div class="adm-stat">
+          <b id="adm-stat-total">0</b>
+          <span data-a="total">Total Ulasan</span>
+        </div>
+        <div class="adm-stat adm-stat--pending">
+          <b id="adm-stat-pending">0</b>
+          <span data-a="pending">Menunggu</span>
+        </div>
+        <div class="adm-stat adm-stat--approved">
+          <b id="adm-stat-approved">0</b>
+          <span data-a="approved">Disetujui</span>
+        </div>
+        <div class="adm-stat adm-stat--rejected">
+          <b id="adm-stat-rejected">0</b>
+          <span data-a="rejected">Ditolak</span>
+        </div>
+      </div>
+
+      <div class="adm-filters">
+        <button type="button" class="adm-chip active" data-filter="all" data-a="filter_all">Semua</button>
+        <button type="button" class="adm-chip" data-filter="pending" data-a="filter_pending">Menunggu</button>
+        <button type="button" class="adm-chip" data-filter="approved" data-a="filter_approved">Disetujui</button>
+        <button type="button" class="adm-chip" data-filter="rejected" data-a="filter_rejected">Ditolak</button>
+      </div>
+
+      <div class="adm-list" id="adm-list"></div>
+    </section>
+
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script defer src="assets/supabase-config.js"></script>
+  <script defer src="assets/admin.js"></script>
+</body>
+</html>
